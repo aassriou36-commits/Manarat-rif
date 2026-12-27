@@ -52,6 +52,12 @@
       cursor: pointer;
       width: 100%;
     }
+    .secondary-btn {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      margin-top: 10px;
+    }
     .hidden { display: none; }
     .badge {
       display: inline-block;
@@ -86,6 +92,7 @@
       <label for="student-code-input">أدخل رمز التلميذ</label>
       <input id="student-code-input" type="text" placeholder="مثال: MR-101" autocomplete="off" />
       <button id="lookup-btn" type="button">عرض ملف التلميذ</button>
+      <button id="switch-to-prof-btn" class="secondary-btn" type="button">دخول الأستاذ</button>
       <div id="parent-error" class="error"></div>
       <div id="parent-result" class="hidden"></div>
     </section>
@@ -95,6 +102,7 @@
       <label for="teacher-pin-input">الرمز السري للأستاذ</label>
       <input id="teacher-pin-input" type="password" placeholder="أدخل الرمز السري" />
       <button id="unlock-btn" type="button">دخول إلى لوحة الأستاذ</button>
+      <button id="switch-to-parent-btn" class="secondary-btn" type="button">العودة إلى فضاء ولي الأمر</button>
       <div id="teacher-error" class="error"></div>
     </section>
 
@@ -116,6 +124,7 @@
       <textarea id="s-homework" rows="3" placeholder="مثال: إنجاز تمرين Grammaire ص 24"></textarea>
 
       <button id="save-btn" type="button">حفظ / تحديث ملف التلميذ</button>
+      <button id="dashboard-to-parent-btn" class="secondary-btn" type="button">عرض فضاء ولي الأمر</button>
       <div id="teacher-status" class="status"></div>
       <div id="teacher-list"></div>
     </section>
@@ -141,10 +150,25 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const parentView = document.getElementById("parent-view");
+    const teacherAuth = document.getElementById("teacher-auth");
+    const teacherDashboard = document.getElementById("teacher-dashboard");
+
+    function showTeacherAuth() {
+      parentView.classList.add("hidden");
+      teacherDashboard.classList.add("hidden");
+      teacherAuth.classList.remove("hidden");
+    }
+
+    function showParentView() {
+      teacherAuth.classList.add("hidden");
+      teacherDashboard.classList.add("hidden");
+      parentView.classList.remove("hidden");
+    }
+
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "prof") {
-      document.getElementById("parent-view").classList.add("hidden");
-      document.getElementById("teacher-auth").classList.remove("hidden");
+      showTeacherAuth();
     }
 
     function escapeHtml(str) {
@@ -193,8 +217,8 @@
         return;
       }
       errEl.textContent = "";
-      document.getElementById("teacher-auth").classList.add("hidden");
-      document.getElementById("teacher-dashboard").classList.remove("hidden");
+      teacherAuth.classList.add("hidden");
+      teacherDashboard.classList.remove("hidden");
       await renderTeacherList();
     }
 
@@ -206,4 +230,50 @@
       const homework = document.getElementById("s-homework").value.trim();
       const statusEl = document.getElementById("teacher-status");
 
-      if (!code || !name
+      if (!code || !name) {
+        statusEl.textContent = "المرجو إدخال رمز التلميذ واسمه.";
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "students", code), {
+          name, grade, behavior, homework, updatedAt: new Date().toISOString()
+        });
+        statusEl.textContent = "تمت المزامنة وحفظ ملف التلميذ في السحابة.";
+        await renderTeacherList();
+      } catch (e) {
+        statusEl.textContent = "فشل الحفظ: راجع قواعد Firestore أو بيانات Firebase.";
+      }
+    }
+
+    async function renderTeacherList() {
+      const container = document.getElementById("teacher-list");
+      try {
+        const snap = await getDocs(collection(db, "students"));
+        if (snap.empty) {
+          container.innerHTML = "<p>لا يوجد تلاميذ مسجلون بعد.</p>";
+          return;
+        }
+        container.innerHTML = snap.docs.map(d => {
+          const s = d.data();
+          return `
+            <div class="student-row">
+              <strong>${escapeHtml(s.name)}</strong> — الرمز: <code>${escapeHtml(d.id)}</code><br/>
+              النقطة: ${escapeHtml(s.grade || "-")} | السلوك: ${escapeHtml(s.behavior || "-")}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        container.innerHTML = "<p>تعذر تحميل القائمة من Firestore.</p>";
+      }
+    }
+
+    document.getElementById("lookup-btn").addEventListener("click", lookupStudent);
+    document.getElementById("unlock-btn").addEventListener("click", unlockTeacher);
+    document.getElementById("save-btn").addEventListener("click", saveStudent);
+    document.getElementById("switch-to-prof-btn").addEventListener("click", showTeacherAuth);
+    document.getElementById("switch-to-parent-btn").addEventListener("click", showParentView);
+    document.getElementById("dashboard-to-parent-btn").addEventListener("click", showParentView);
+  </script>
+</body>
+</html>

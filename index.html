@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فضاء الريادة — متابعة التلميذ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+    header {
+      padding: 18px 16px;
+      border-bottom: 1px solid #293856;
+      background: #0f1b33;
+    }
+    .wrap { max-width: 780px; margin: 18px auto; padding: 0 14px 48px; }
+    .tabs { display: flex; gap: 8px; margin-top: 12px; }
+    .tab {
+      border: 1px solid #334155;
+      background: #131c31;
+      color: #e2e8f0;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .panel {
+      background: #131c31;
+      border: 1px solid #293856;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+    .stat { background: #1b2742; border: 1px solid #293856; border-radius: 12px; padding: 12px; }
+    .muted { color: #94a3b8; font-size: 0.88rem; }
+    label { display: block; margin: 10px 0 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1b2742;
+      color: #fff;
+      font-size: 0.98rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 0;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-gray { background: #334155; color: #fff; }
+    .entry {
+      background: #1b2742;
+      border: 1px solid #293856;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .msg { margin-top: 10px; font-size: 0.92rem; color: #6ee7b7; }
+    .err { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="margin:0 auto;padding:0;">
+      <h1 style="margin:0;font-size:1.25rem;">فضاء الريادة — متابعة التلميذ</h1>
+      <div class="muted">اللغة الفرنسية • <span id="jsFlag">جاري التحميل...</span></div>
+      <div class="tabs">
+        <button id="btnParentTab" class="tab active" type="button" onclick="showTab('parent')">ولي الأمر</button>
+        <button id="btnTeacherTab" class="tab" type="button" onclick="showTab('teacher')">الأستاذ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats">
+      <div class="stat"><div class="muted">عدد السجلات</div><div id="cCount" style="font-size:1.2rem;font-weight:800;">0</div></div>
+      <div class="stat"><div class="muted">الوضع الحالي</div><div id="cMode" style="font-size:1.05rem;font-weight:800;">ولي الأمر</div></div>
+      <div class="stat"><div class="muted">آخر تحديث</div><div id="cDate" style="font-size:1.05rem;font-weight:800;">—</div></div>
+    </section>
+
+    <section id="parentPanel" class="panel">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">ملف التلميذ</h2>
+      <label for="pCode">رمز التلميذ</label>
+      <input id="pCode" type="text" value="123" />
+      <button class="btn btn-blue" type="button" onclick="renderParent()">عرض الملف</button>
+      <div id="parentList"></div>
+    </section>
+
+    <section id="teacherPanel" class="panel" style="display:none;">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">دخول وإدارة الأستاذ</h2>
+      <div id="authBox">
+        <label for="tPin">رمز الأستاذ</label>
+        <input id="tPin" type="password" value="RIADA2026" />
+        <button class="btn btn-blue" type="button" onclick="loginTeacher()">دخول الأستاذ</button>
+        <div id="authMsg" class="msg"></div>
+      </div>
+
+      <div id="adminBox" style="display:none;">
+        <label for="fCode">رمز التلميذ</label>
+        <input id="fCode" type="text" value="123" />
+        <label for="fName">اسم التلميذ</label>
+        <input id="fName" type="text" placeholder="مثال: سلمى أمزيان" />
+        <label for="fKind">نوع المتابعة</label>
+        <select id="fKind">
+          <option value="فرض مراقب">فرض مراقب</option>
+          <option value="واجب منزلي">واجب منزلي</option>
+          <option value="سلوك ومواظبة">سلوك ومواظبة</option>
+        </select>
+        <label for="fNote">النقطة أو الملاحظة</label>
+        <textarea id="fNote" rows="3" placeholder="مثال: 17/20 — Production écrite"></textarea>
+        <button class="btn btn-green" type="button" onclick="saveEntry()">حفظ المتابعة</button>
+        <button class="btn btn-blue" type="button" onclick="shareWA()">مشاركة عبر واتساب</button>
+        <button class="btn btn-gray" type="button" onclick="logoutTeacher()">خروج</button>
+        <div id="adminMsg" class="msg"></div>
+        <div id="teacherList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var PIN = "RIADA2026";
+    var isTeacherAuth = false;
+    var db = [
+      { code: "123", name: "تلميذ 123", kind: "فرض مراقب", date: "2026-12-27", note: "16/20 — Compréhension" }
+    ];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function syncStats(mode) {
+      document.getElementById("cCount").textContent = String(db.length);
+      document.getElementById("cMode").textContent = mode;
+      document.getElementById("cDate").textContent = db[0] ? db[0].date : "—";
+    }
+
+    function showTab(tab) {
+      var pPanel = document.getElementById("parentPanel");
+      var tPanel = document.getElementById("teacherPanel");
+      var bParent = document.getElementById("btnParentTab");
+      var bTeacher = document.getElementById("btnTeacherTab");
+
+      if (tab === "teacher") {
+        pPanel.style.display = "none";
+        tPanel.style.display = "block";
+        bTeacher.classList.add("active");
+        bParent.classList.remove("active");
+        syncStats("الأستاذ");
+        document.getElementById("authBox").style.display = isTeacherAuth ? "none" : "block";
+        document.getElementById("adminBox").style.display = isTeacherAuth ? "block" : "none";
+        if (isTeacherAuth) renderTeacher();
+      } else {
+        tPanel.style.display = "none";
+        pPanel.style.display = "block";
+        bParent.classList.add("active");
+        bTeacher.classList.remove("active");
+        syncStats("ولي الأمر");
+        renderParent();
+      }
+    }
+
+    function loginTeacher() {
+      var val = (document.getElementById("tPin").value || "").trim();
+      var msg = document.getElementById("authMsg");
+      if (val === PIN) {
+        isTeacherAuth = true;
+        msg.textContent = "";
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("adminBox").style.display = "block";
+        renderTeacher();
+      } else {
+        msg.className = "msg err";
+        msg.textContent = "رمز غير صحيح (الرمز: RIADA2026)";
+      }
+    }
+
+    function logoutTeacher() {
+      isTeacherAuth = false;
+      showTab("parent");
+    }
+
+    function renderParent() {
+      var code = (document.getElementById("pCode").value || "").trim();
+      var list = db.filter(function (x) { return x.code === code; });
+      var box = document.getElementById("parentList");
+      if (!list.length) {
+        box.innerHTML = '<div class="entry"><span class="muted">لا توجد سجلات للرمز ' + esc(code) + '</span></div>';
+        return;
+      }
+      box.innerHTML = list.map(function (x) {
+        return '<div class="entry"><strong>' + esc(x.name) + '</strong> <span class="muted">(' + esc(x.kind) + ')</span><div style="margin-top:4px;">' + esc(x.note) + '</div></div>';
+      }).join("");
+    }
+
+    function renderTeacher() {
+      var box = document.getElementById("teacherList");
+      box.innerHTML = db.map(function (x, i) {
+        return '<div class="entry"><strong>' + esc(x.name) + '</strong> <span class="muted">(' + esc(x.code) + ' • ' + esc(x.kind) + ')</span><div style="margin-top:4px;">' + esc(x.note) + '</div><button class="btn btn-gray" style="width:auto;padding:6px 12px;margin-top:8px;" type="button" onclick="delEntry(' + i + ')">حذف</button></div>';
+      }).join("");
+    }
+
+    function saveEntry() {
+      var code = (document.getElementById("fCode").value || "").trim();
+      var name = (document.getElementById("fName").value || "").trim() || ("تلميذ " + code);
+      var kind = document.getElementById("fKind").value;
+      var note = (document.getElementById("fNote").value || "").trim();
+      var msg = document.getElementById("adminMsg");
+      if (!code || !note) {
+        msg.className = "msg err";
+        msg.textContent = "أدخل رمز التلميذ والملاحظة.";
+        return;
+      }
+      db.unshift({ code: code, name: name, kind: kind, date: new Date().toISOString().slice(0, 10), note: note });
+      document.getElementById("fNote").value = "";
+      msg.className = "msg";
+      msg.textContent = "تم الحفظ.";
+      syncStats("الأستاذ");
+      renderTeacher();
+    }
+
+    function delEntry(index) {
+      db.splice(index, 1);
+      syncStats("الأستاذ");
+      renderTeacher();
+    }
+
+    function shareWA() {
+      var item = db[0];
+      var text = item ? ("فضاء الريادة\n" + item.name + " (" + item.code + ")\n" + item.kind + ": " + item.note) : "فضاء الريادة";
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    document.getElementById("jsFlag").textContent = "JS OK";
+    syncStats("ولي الأمر");
+    renderParent();
+  </script>
+</body>
+</html>

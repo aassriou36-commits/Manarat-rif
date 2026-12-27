@@ -74,10 +74,17 @@
       padding: 14px;
       margin-top: 14px;
     }
+    .teacher-login-box {
+      background: #162033;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 16px;
+    }
     .item { border-top: 1px solid #334155; padding: 10px 0; }
     .item:first-child { border-top: none; }
     .muted { color: #94a3b8; font-size: 0.88rem; }
-    .status { margin-top: 10px; font-size: 0.9rem; color: #93c5fd; }
+    .status { margin-top: 10px; font-size: 0.9rem; color: #fca5a5; }
   </style>
 </head>
 <body>
@@ -94,10 +101,14 @@
       <input id="studentCode" type="text" value="123" />
 
       <button class="btn btn-primary" type="button" onclick="showStudent()">عرض ملف التلميذ</button>
-      <button class="btn btn-outline" type="button" onclick="enterTeacher()">دخول الأستاذ</button>
-
-      <div id="statusMsg" class="status"></div>
       <div id="studentBox" class="box" style="display:none;"></div>
+
+      <div class="teacher-login-box">
+        <label for="teacherPinInput">رمز دخول الأستاذ</label>
+        <input id="teacherPinInput" type="password" value="PROF2026" placeholder="أدخل رمز الأستاذ" />
+        <button class="btn btn-outline" type="button" onclick="enterTeacher()">دخول الأستاذ</button>
+        <div id="statusMsg" class="status"></div>
+      </div>
     </section>
 
     <section id="teacherView" class="card" style="display:none;">
@@ -140,15 +151,15 @@
     }
 
     function enterTeacher() {
-      var pin = prompt("أدخل رمز الأستاذ:");
-      if (pin === null) return;
-      if (pin.trim() === TEACHER_PIN) {
+      var input = document.getElementById("teacherPinInput");
+      var pin = input ? input.value.trim() : "";
+      if (pin === TEACHER_PIN) {
         document.getElementById("parentView").style.display = "none";
         document.getElementById("teacherView").style.display = "block";
         document.getElementById("statusMsg").textContent = "";
         renderTeacherList();
       } else {
-        document.getElementById("statusMsg").textContent = "الرمز غير صحيح (الرمز الافتراضي: PROF2026).";
+        document.getElementById("statusMsg").textContent = "الرمز غير صحيح. الرمز الافتراضي: PROF2026";
       }
     }
 

@@ -21,9 +21,14 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
       - name: Create WebView Android project
         run: |
+          set -e
           mkdir -p app/src/main/java/com/manaratrif/app app/src/main/res/values
+
           cat << 'EOF' > settings.gradle
           rootProject.name = "ManaratRif"
           include ':app'
@@ -31,14 +36,31 @@ jobs:
 
           cat << 'EOF' > build.gradle
           buildscript {
-            repositories { google(); mavenCentral() }
-            dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
+            repositories {
+              google()
+              mavenCentral()
+            }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+            }
           }
-          allprojects { repositories { google(); mavenCentral() } }
+          allprojects {
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
           EOF
 
           cat << 'EOF' > app/build.gradle
-          plugins { id 'com.android.application' }
+          plugins {
+            id 'com.android.application'
+          }
           android {
             namespace "com.manaratrif.app"
             compileSdk 34
@@ -50,7 +72,9 @@ jobs:
               versionName "1.0"
             }
             buildTypes {
-              release { minifyEnabled false }
+              release {
+                minifyEnabled false
+              }
             }
           }
           dependencies {
@@ -58,14 +82,22 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+            <string name="app_name">Manarat Rif</string>
+          </resources>
+          EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
             <application
-              android:label="Manarat Rif"
+              android:label="@string/app_name"
               android:usesCleartextTraffic="false"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-              <activity android:name=".MainActivity" android:exported="true">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
                   <category android:name="android.intent.category.LAUNCHER" />
@@ -77,6 +109,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/java/com/manaratrif/app/MainActivity.java
           package com.manaratrif.app;
+
           import android.os.Bundle;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
@@ -85,6 +118,7 @@ jobs:
 
           public class MainActivity extends AppCompatActivity {
             private WebView webView;
+
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
@@ -99,10 +133,14 @@ jobs:
               webView.loadUrl("https://aassriou36-commits.github.io/Manarat-rif/");
               setContentView(webView);
             }
+
             @Override
             public void onBackPressed() {
-              if (webView != null && webView.canGoBack()) webView.goBack();
-              else super.onBackPressed();
+              if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+              } else {
+                super.onBackPressed();
+              }
             }
           }
           EOF

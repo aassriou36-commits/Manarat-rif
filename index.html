@@ -6,70 +6,24 @@
   <title>فضاء الريادة — متابعة التلميذ</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
-      background: #0b1120;
-      color: #f1f5f9;
-    }
-    header {
-      padding: 18px 16px;
-      border-bottom: 1px solid #293856;
-      background: #0f1b33;
-    }
+    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #0b1120; color: #f1f5f9; }
+    header { padding: 18px 16px; border-bottom: 1px solid #293856; background: #0f1b33; }
     .wrap { max-width: 780px; margin: 18px auto; padding: 0 14px 48px; }
     .tabs { display: flex; gap: 8px; margin-top: 12px; }
-    .tab {
-      border: 1px solid #334155;
-      background: #131c31;
-      color: #e2e8f0;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .tab { border: 1px solid #334155; background: #131c31; color: #e2e8f0; padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .tab.active { background: #0284c7; border-color: #0284c7; color: #fff; }
-    .panel {
-      background: #131c31;
-      border: 1px solid #293856;
-      border-radius: 14px;
-      padding: 18px;
-      margin-top: 14px;
-    }
+    .panel { background: #131c31; border: 1px solid #293856; border-radius: 14px; padding: 18px; margin-top: 14px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
     @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
     .stat { background: #1b2742; border: 1px solid #293856; border-radius: 12px; padding: 12px; }
     .muted { color: #94a3b8; font-size: 0.88rem; }
     label { display: block; margin: 10px 0 6px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1b2742;
-      color: #fff;
-      font-size: 0.98rem;
-    }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 0;
-      font-weight: 700;
-      font-size: 0.98rem;
-      cursor: pointer;
-      margin-top: 10px;
-    }
+    input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; background: #1b2742; color: #fff; font-size: 0.98rem; }
+    .btn { width: 100%; padding: 12px; border-radius: 10px; border: 0; font-weight: 700; font-size: 0.98rem; cursor: pointer; margin-top: 10px; }
     .btn-blue { background: #0284c7; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
     .btn-gray { background: #334155; color: #fff; }
-    .entry {
-      background: #1b2742;
-      border: 1px solid #293856;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
+    .entry { background: #1b2742; border: 1px solid #293856; border-radius: 12px; padding: 12px; margin-top: 10px; }
     .msg { margin-top: 10px; font-size: 0.92rem; color: #6ee7b7; }
     .err { color: #fca5a5; }
   </style>
@@ -122,7 +76,7 @@
           <option value="سلوك ومواظبة">سلوك ومواظبة</option>
         </select>
         <label for="fNote">النقطة أو الملاحظة</label>
-        <textarea id="fNote" rows="3" placeholder="مثال: 17/20 — Production écrite"></textarea>
+        <textarea id="fNote" rows="3" placeholder="مثال: 17/20"></textarea>
         <button class="btn btn-green" type="button" onclick="saveEntry()">حفظ المتابعة</button>
         <button class="btn btn-blue" type="button" onclick="shareWA()">مشاركة عبر واتساب</button>
         <button class="btn btn-gray" type="button" onclick="logoutTeacher()">خروج</button>
@@ -136,7 +90,7 @@
     var PIN = "RIADA2026";
     var isTeacherAuth = false;
     var db = [
-      { code: "123", name: "تلميذ 123", kind: "فرض مراقب", date: "2026-12-27", note: "16/20 — Compréhension" }
+      { code: "123", name: "تلميذ 123", kind: "فرض مراقب", date: "2026-12-27", note: "16/20" }
     ];
 
     function esc(s) {
@@ -187,7 +141,7 @@
         renderTeacher();
       } else {
         msg.className = "msg err";
-        msg.textContent = "رمز غير صحيح (الرمز: RIADA2026)";
+        msg.textContent = "رمز غير صحيح";
       }
     }
 
@@ -201,7 +155,7 @@
       var list = db.filter(function (x) { return x.code === code; });
       var box = document.getElementById("parentList");
       if (!list.length) {
-        box.innerHTML = '<div class="entry"><span class="muted">لا توجد سجلات للرمز ' + esc(code) + '</span></div>';
+        box.innerHTML = '<div class="entry"><span class="muted">لا توجد سجلات</span></div>';
         return;
       }
       box.innerHTML = list.map(function (x) {
@@ -212,7 +166,7 @@
     function renderTeacher() {
       var box = document.getElementById("teacherList");
       box.innerHTML = db.map(function (x, i) {
-        return '<div class="entry"><strong>' + esc(x.name) + '</strong> <span class="muted">(' + esc(x.code) + ' • ' + esc(x.kind) + ')</span><div style="margin-top:4px;">' + esc(x.note) + '</div><button class="btn btn-gray" style="width:auto;padding:6px 12px;margin-top:8px;" type="button" onclick="delEntry(' + i + ')">حذف</button></div>';
+        return '<div class="entry"><strong>' + esc(x.name) + '</strong> <span class="muted">(' + esc(x.code) + ')</span><div style="margin-top:4px;">' + esc(x.note) + '</div><button class="btn btn-gray" style="width:auto;padding:6px 12px;margin-top:8px;" type="button" onclick="delEntry(' + i + ')">حذف</button></div>';
       }).join("");
     }
 
@@ -224,13 +178,13 @@
       var msg = document.getElementById("adminMsg");
       if (!code || !note) {
         msg.className = "msg err";
-        msg.textContent = "أدخل رمز التلميذ والملاحظة.";
+        msg.textContent = "أدخل الرمز والملاحظة";
         return;
       }
       db.unshift({ code: code, name: name, kind: kind, date: new Date().toISOString().slice(0, 10), note: note });
       document.getElementById("fNote").value = "";
       msg.className = "msg";
-      msg.textContent = "تم الحفظ.";
+      msg.textContent = "تم الحفظ";
       syncStats("الأستاذ");
       renderTeacher();
     }
@@ -243,7 +197,7 @@
 
     function shareWA() {
       var item = db[0];
-      var text = item ? ("فضاء الريادة\n" + item.name + " (" + item.code + ")\n" + item.kind + ": " + item.note) : "فضاء الريادة";
+      var text = item ? ("Fadaa Riada - " + item.name + " - " + item.note) : "Fadaa Riada";
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     }
 

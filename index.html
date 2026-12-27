@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>معهد منارة الريف — متابعة التلميذ</title>
   <style>
     :root {
@@ -14,7 +15,6 @@
       --primary: #1d4ed8;
       --primary-hover: #2563eb;
       --accent: #10b981;
-      --danger: #ef4444;
       --border: #334155;
     }
 
@@ -35,16 +35,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
-    header p {
-      margin: 6px 0 0;
-      color: #cbd5e1;
-      font-size: 0.92rem;
-    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 6px 0 0; color: #cbd5e1; font-size: 0.92rem; }
 
     .container {
       max-width: 760px;
@@ -118,29 +110,13 @@
       font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
-      transition: 0.15s ease;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-    }
-
+    .btn-outline { background: transparent; color: var(--text); }
     .btn-outline:hover { background: rgba(255, 255, 255, 0.06); }
-
-    .btn-success {
-      background: #059669;
-      border-color: #059669;
-      color: #fff;
-    }
+    .btn-success { background: #059669; border-color: #059669; color: #fff; }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
@@ -180,21 +156,18 @@
     }
 
     .record-item:first-child { border-top: none; }
-
     .muted { color: var(--muted); font-size: 0.88rem; }
-
     .hidden { display: none !important; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 999;
+      z-index: 9999;
     }
 
     .modal-card {
@@ -217,15 +190,14 @@
 <body>
   <header>
     <h1>معهد منارة الريف</h1>
-    <p>متابعة التلميذ — مادة اللغة الفرنسية</p>
+    <p>متابعة التلميذ — مادة اللغة الفرنسية <span class="muted">(v3.1)</span></p>
   </header>
 
   <main class="container">
-    <!-- فضاء ولي الأمر -->
     <section id="parentSection" class="card">
       <div class="top-bar">
-        <span id="roleBadge" class="badge">فضاء ولي الأمر</span>
-        <button type="button" id="openTeacherModalBtn" class="btn btn-outline" style="width:auto;margin:0;padding:7px 12px;font-size:0.9rem;">
+        <span class="badge">فضاء ولي الأمر</span>
+        <button type="button" class="btn btn-outline" style="width:auto;margin:0;padding:7px 12px;font-size:0.9rem;" onclick="openTeacherModal()">
           دخول الأستاذ
         </button>
       </div>
@@ -233,17 +205,17 @@
       <label for="studentCodeInput">أدخل رمز التلميذ</label>
       <input type="text" id="studentCodeInput" value="123" placeholder="مثال: 123" />
 
-      <button type="button" id="viewStudentBtn" class="btn btn-primary">عرض ملف التلميذ</button>
-      <button type="button" id="switchTeacherBtn" class="btn btn-outline">دخول الأستاذ</button>
+      <button type="button" class="btn btn-primary" onclick="viewStudentFile()">عرض ملف التلميذ</button>
+      <button type="button" class="btn btn-outline" onclick="openTeacherModal()">دخول الأستاذ</button>
+      <button type="button" class="btn btn-outline" style="font-size:0.86rem;" onclick="clearSiteCacheAndReload()">تحديث قسري / مسح الكاش</button>
 
       <div id="parentResult" class="student-box hidden"></div>
     </section>
 
-    <!-- فضاء الأستاذ -->
     <section id="teacherSection" class="card hidden">
       <div class="top-bar">
         <span class="badge teacher">فضاء الأستاذ</span>
-        <button type="button" id="logoutTeacherBtn" class="btn btn-outline" style="width:auto;margin:0;padding:7px 12px;font-size:0.9rem;">
+        <button type="button" class="btn btn-outline" style="width:auto;margin:0;padding:7px 12px;font-size:0.9rem;" onclick="setRole('parent')">
           العودة لفضاء ولي الأمر
         </button>
       </div>
@@ -266,44 +238,4 @@
           <label for="tType">نوع المتابعة</label>
           <select id="tType">
             <option value="فرض / نقطة">فرض / نقطة</option>
-            <option value="واجب منزلي">واجب منزلي</option>
-            <option value="سلوك ومواظبة">سلوك ومواظبة</option>
-            <option value="ملاحظة درس">ملاحظة درس</option>
-          </select>
-        </div>
-        <div>
-          <label for="tDueDate">موعد التسليم / التاريخ</label>
-          <input type="date" id="tDueDate" />
-        </div>
-      </div>
-
-      <label for="tNote">الملاحظة أو النتيجة</label>
-      <textarea id="tNote" rows="3" placeholder="مثال: 16/20 في التعبير الكتابي — إنجاز جيد"></textarea>
-
-      <button type="button" id="saveRecordBtn" class="btn btn-success">حفظ المتابعة</button>
-      <button type="button" id="shareWhatsappBtn" class="btn btn-outline">مشاركة الملخص عبر واتساب</button>
-
-      <div class="student-box">
-        <h3 style="margin:0 0 8px;font-size:1rem;">سجل التلاميذ المحفوظ</h3>
-        <div id="teacherRecordsList"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- نافذة رمز دخول الأستاذ -->
-  <div id="teacherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <h3 id="modalTitle" style="margin:0 0 8px;">دخول الأستاذ</h3>
-      <p class="muted" style="margin:0 0 10px;">أدخل رمز الأستاذ للانتقال إلى لوحة التحكم.</p>
-      <label for="teacherCodeInput">رمز الأستاذ</label>
-      <input type="password" id="teacherCodeInput" placeholder="أدخل الرمز (الافتراضي: PROF2026)" />
-      <div id="teacherError" class="error-msg"></div>
-      <button type="button" id="confirmTeacherBtn" class="btn btn-primary">تأكيد الدخول</button>
-      <button type="button" id="cancelTeacherBtn" class="btn btn-outline">إلغاء</button>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const STORAGE_KEY = "manarat_rif_records_v1";
-      const SESSION_KEY = "manarat_rif_role_v
+            <option value="واجب

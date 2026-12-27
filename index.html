@@ -71,12 +71,13 @@
       background: #f9fafb;
     }
     .error { color: #b91c1c; font-size: 0.92rem; margin-top: 8px; }
+    .status { color: #0f766e; font-size: 0.9rem; margin-top: 8px; }
   </style>
 </head>
 <body>
   <header>
     <h1>معهد منارة الريف</h1>
-    <p>متابعة التلميذ — مادة اللغة الفرنسية</p>   7 j 
+    <p>متابعة التلميذ — مادة اللغة الفرنسية</p>
   </header>
 
   <main>
@@ -84,7 +85,7 @@
       <div class="badge">فضاء ولي الأمر</div>
       <label for="student-code-input">أدخل رمز التلميذ</label>
       <input id="student-code-input" type="text" placeholder="مثال: MR-101" autocomplete="off" />
-      <button onclick="lookupStudent()">عرض ملف التلميذ</button>
+      <button id="lookup-btn" type="button">عرض ملف التلميذ</button>
       <div id="parent-error" class="error"></div>
       <div id="parent-result" class="hidden"></div>
     </section>
@@ -93,7 +94,7 @@
       <div class="badge">دخول الأستاذ</div>
       <label for="teacher-pin-input">الرمز السري للأستاذ</label>
       <input id="teacher-pin-input" type="password" placeholder="أدخل الرمز السري" />
-      <button onclick="unlockTeacher()">دخول إلى لوحة الأستاذ</button>
+      <button id="unlock-btn" type="button">دخول إلى لوحة الأستاذ</button>
       <div id="teacher-error" class="error"></div>
     </section>
 
@@ -114,36 +115,45 @@
       <label for="s-homework">الواجبات والامتحانات</label>
       <textarea id="s-homework" rows="3" placeholder="مثال: إنجاز تمرين Grammaire ص 24"></textarea>
 
-      <button onclick="saveStudent()">حفظ / تحديث ملف التلميذ</button>
+      <button id="save-btn" type="button">حفظ / تحديث ملف التلميذ</button>
+      <div id="teacher-status" class="status"></div>
       <div id="teacher-list"></div>
     </section>
   </main>
 
-  <script>
-    const TEACHER_PIN = "CHANGE_ME_PIN";
-    const STORAGE_KEY = "manarat_rif_students_v1";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const TEACHER_PIN = "19871212";
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6m3akQiEFFE2OIRHBrfVx4XQphUkOF2A",
+      authDomain: "manarat-rif-545a4.firebaseapp.com",
+      projectId: "manarat-rif-545a4",
+      storageBucket: "manarat-rif-545a4.firebasestorage.app",
+      messagingSenderId: "1052297876069",
+      appId: "1:1052297876069:web:4677626975fdc9cde4ec8c",
+      measurementId: "G-YH6SN2PD4D"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
     const params = new URLSearchParams(window.location.search);
-    const isProfMode = params.get("mode") === "prof";
-
-    if (isProfMode) {
+    if (params.get("mode") === "prof") {
       document.getElementById("parent-view").classList.add("hidden");
       document.getElementById("teacher-auth").classList.remove("hidden");
     }
 
-    function loadStudents() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch {
-        return {};
-      }
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    function saveStudents(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-
-    function lookupStudent() {
+    async function lookupStudent() {
       const code = document.getElementById("student-code-input").value.trim().toUpperCase();
       const errEl = document.getElementById("parent-error");
       const resEl = document.getElementById("parent-result");
@@ -155,24 +165,27 @@
         return;
       }
 
-      const students = loadStudents();
-      const s = students[code];
-      if (!s) {
-        errEl.textContent = "لم يتم العثور على ملف مطابق لهذا الرمز.";
-        return;
+      try {
+        const snap = await getDoc(doc(db, "students", code));
+        if (!snap.exists()) {
+          errEl.textContent = "لم يتم العثور على ملف مطابق لهذا الرمز.";
+          return;
+        }
+        const s = snap.data();
+        resEl.innerHTML = `
+          <hr />
+          <h3>${escapeHtml(s.name)}</h3>
+          <p><strong>النقطة:</strong> ${escapeHtml(s.grade || "-")}</p>
+          <p><strong>السلوك:</strong> ${escapeHtml(s.behavior || "-")}</p>
+          <p><strong>الواجبات والامتحانات:</strong> ${escapeHtml(s.homework || "-")}</p>
+        `;
+        resEl.classList.remove("hidden");
+      } catch (e) {
+        errEl.textContent = "تعذر جلب البيانات، تحقق من إعدادات Firestore.";
       }
-
-      resEl.innerHTML = `
-        <hr />
-        <h3>${escapeHtml(s.name)}</h3>
-        <p><strong>النقطة:</strong> ${escapeHtml(s.grade || "-")}</p>
-        <p><strong>السلوك:</strong> ${escapeHtml(s.behavior || "-")}</p>
-        <p><strong>الواجبات والامتحانات:</strong> ${escapeHtml(s.homework || "-")}</p>
-      `;
-      resEl.classList.remove("hidden");
     }
 
-    function unlockTeacher() {
+    async function unlockTeacher() {
       const pin = document.getElementById("teacher-pin-input").value;
       const errEl = document.getElementById("teacher-error");
       if (pin !== TEACHER_PIN) {
@@ -182,52 +195,15 @@
       errEl.textContent = "";
       document.getElementById("teacher-auth").classList.add("hidden");
       document.getElementById("teacher-dashboard").classList.remove("hidden");
-      renderTeacherList();
+      await renderTeacherList();
     }
 
-    function saveStudent() {
+    async function saveStudent() {
       const code = document.getElementById("s-code").value.trim().toUpperCase();
       const name = document.getElementById("s-name").value.trim();
       const grade = document.getElementById("s-grade").value.trim();
       const behavior = document.getElementById("s-behavior").value.trim();
       const homework = document.getElementById("s-homework").value.trim();
+      const statusEl = document.getElementById("teacher-status");
 
-      if (!code || !name) {
-        alert("المرجو إدخال رمز التلميذ واسمه.");
-        return;
-      }
-
-      const students = loadStudents();
-      students[code] = { name, grade, behavior, homework, updatedAt: new Date().toISOString() };
-      saveStudents(students);
-      renderTeacherList();
-      alert("تم حفظ ملف التلميذ بنجاح.");
-    }
-
-    function renderTeacherList() {
-      const students = loadStudents();
-      const container = document.getElementById("teacher-list");
-      const keys = Object.keys(students);
-      if (!keys.length) {
-        container.innerHTML = "<p>لا يوجد تلاميذ مسجلون بعد.</p>";
-        return;
-      }
-      container.innerHTML = keys.map(code => {
-        const s = students[code];
-        return `
-          <div class="student-row">
-            <strong>${escapeHtml(s.name)}</strong> — الرمز: <code>${escapeHtml(code)}</code><br/>
-            النقطة: ${escapeHtml(s.grade || "-")} | السلوك: ${escapeHtml(s.behavior || "-")}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-  </script>
-</body>
-</html>
+      if (!code || !name

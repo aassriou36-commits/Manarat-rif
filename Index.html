@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معهد منارة الريف — متابعة التلميذ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    header {
+      background: #0b2559;
+      padding: 18px 16px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 6px 0 0; color: #cbd5e1; font-size: 0.92rem; }
+    .container { max-width: 720px; margin: 22px auto; padding: 0 14px 40px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .badge.teacher {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    label { display: block; margin: 10px 0 6px; font-size: 0.92rem; color: #e2e8f0; }
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #162033;
+      color: #f8fafc;
+      font-size: 0.98rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .btn-outline { background: transparent; color: #f8fafc; }
+    .btn-success { background: #059669; border-color: #059669; color: #fff; }
+    .box {
+      background: #162033;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .teacher-login-box {
+      background: #162033;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .item { border-top: 1px solid #334155; padding: 10px 0; }
+    .item:first-child { border-top: none; }
+    .muted { color: #94a3b8; font-size: 0.88rem; }
+    .status { margin-top: 10px; font-size: 0.9rem; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>معهد منارة الريف</h1>
+    <p>متابعة التلميذ — مادة اللغة الفرنسية</p>
+  </header>
+
+  <main class="container">
+    <section id="parentView" class="card">
+      <span class="badge">فضاء ولي الأمر</span>
+
+      <label for="studentCode">أدخل رمز التلميذ</label>
+      <input id="studentCode" type="text" value="123" />
+
+      <button class="btn btn-primary" type="button" onclick="showStudent()">عرض ملف التلميذ</button>
+      <div id="studentBox" class="box" style="display:none;"></div>
+
+      <div class="teacher-login-box">
+        <label for="teacherPinInput">رمز دخول الأستاذ</label>
+        <input id="teacherPinInput" type="password" value="PROF2026" placeholder="أدخل رمز الأستاذ" />
+        <button class="btn btn-outline" type="button" onclick="enterTeacher()">دخول الأستاذ</button>
+        <div id="statusMsg" class="status"></div>
+      </div>
+    </section>
+
+    <section id="teacherView" class="card" style="display:none;">
+      <span class="badge teacher">فضاء الأستاذ</span>
+
+      <label for="tCode">رمز التلميذ</label>
+      <input id="tCode" type="text" value="123" />
+
+      <label for="tName">اسم التلميذ</label>
+      <input id="tName" type="text" placeholder="مثال: ياسين العلمي" />
+
+      <label for="tType">نوع المتابعة</label>
+      <select id="tType">
+        <option value="فرض / نقطة">فرض / نقطة</option>
+        <option value="واجب منزلي">واجب منزلي</option>
+        <option value="سلوك ومواظبة">سلوك ومواظبة</option>
+      </select>
+
+      <label for="tNote">الملاحظة أو النتيجة</label>
+      <textarea id="tNote" rows="3" placeholder="مثال: 16/20 في التعبير الكتابي"></textarea>
+
+      <button class="btn btn-success" type="button" onclick="addRecord()">حفظ المتابعة</button>
+      <button class="btn btn-outline" type="button" onclick="shareWhatsApp()">مشاركة عبر واتساب</button>
+      <button class="btn btn-outline" type="button" onclick="backToParent()">العودة لفضاء ولي الأمر</button>
+
+      <div id="teacherList" class="box"></div>
+    </section>
+  </main>
+
+  <script>
+    var TEACHER_PIN = "PROF2026";
+    var records = [
+      { code: "123", name: "تلميذ (123)", type: "فرض / نقطة", note: "15/20 — Compréhension de l'écrit" }
+    ];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
+    function enterTeacher() {
+      var input = document.getElementById("teacherPinInput");
+      var pin = input ? input.value.trim() : "";
+      if (pin === TEACHER_PIN) {
+        document.getElementById("parentView").style.display = "none";
+        document.getElementById("teacherView").style.display = "block";
+        document.getElementById("statusMsg").textContent = "";
+        renderTeacherList();
+      } else {
+        document.getElementById("statusMsg").textContent = "الرمز غير صحيح. الرمز الافتراضي: PROF2026";
+      }
+    }
+
+    function backToParent() {
+      document.getElementById("teacherView").style.display = "none";
+      document.getElementById("parentView").style.display = "block";
+    }
+
+    function showStudent() {
+      var code = document.getElementById("studentCode").value.trim();
+      var box = document.getElementById("studentBox");
+      var list = records.filter(function (r) { return r.code === code; });
+      box.style.display = "block";
+      if (!list.length) {
+        box.innerHTML = '<div class="muted">لا توجد بيانات للرمز ' + esc(code) + '</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (r) {
+        return '<div class="item"><strong>' + esc(r.name) + '</strong><div class="muted">' + esc(r.type) + '</div><div>' + esc(r.note) + '</div></div>';
+      }).join("");
+    }
+
+    function addRecord() {
+      var code = document.getElementById("tCode").value.trim();
+      var name = document.getElementById("tName").value.trim() || ("تلميذ (" + code + ")");
+      var type = document.getElementById("tType").value;
+      var note = document.getElementById("tNote").value.trim();
+      if (!code || !note) {
+        alert("أدخل رمز التلميذ والملاحظة.");
+        return;
+      }
+      records.unshift({ code: code, name: name, type: type, note: note });
+      document.getElementById("tNote").value = "";
+      renderTeacherList();
+      alert("تم الحفظ.");
+    }
+
+    function renderTeacherList() {
+      var el = document.getElementById("teacherList");
+      el.innerHTML = records.map(function (r) {
+        return '<div class="item"><strong>' + esc(r.name) + '</strong> <span class="muted">(' + esc(r.code) + ')</span><div class="muted">' + esc(r.type) + '</div><div>' + esc(r.note) + '</div></div>';
+      }).join("");
+    }
+
+    function shareWhatsApp() {
+      var code = document.getElementById("tCode").value.trim() || "123";
+      var r = records.find(function (x) { return x.code === code; }) || records[0];
+      var msg = "معهد منارة الريف\n" + r.name + " (" + r.code + ")\n" + r.type + ": " + r.note;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+  </script>
+</body>
+</html>

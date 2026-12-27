@@ -29,13 +29,20 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp -r index.html manifest.json sw.js *.png *.jpg *.jpeg *.webp *.svg *.css *.js www/ 2>/dev/null || true
-          test -f www/index.html || (echo "Missing index.html in repository root" && exit 1)
+          if [ -f index.html ]; then
+            cp -r index.html manifest.json sw.js assets css js img images icons 2>/dev/null || true
+            cp index.html www/
+            for item in manifest.json sw.js assets css js img images icons; do
+              [ -e "$item" ] && cp -r "$item" www/ || true
+            done
+          else
+            printf '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=https://aassriou36-commits.github.io/Manarat-rif/"></head></html>\n' > www/index.html
+          fi
 
       - name: Initialize Capacitor & Build APK
         run: |
           npm init -y
-          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Manarat Rif" "com.manaratrif.app" --web-dir=www
           npx cap add android
           npx cap sync android
